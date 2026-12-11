@@ -45,8 +45,11 @@ Jedan ekran u danom trenutku, uz korake na vrhu (**1 Podaci, 2 Analiza, 3 Narud�
 
 1. **Podaci:** samo područje za datoteku. Gumb "Analiziraj" pojavi se tek kad je datoteka odabrana. Špranca (Excel, CSV), pregled
    što mora biti u datoteci i primjer su sitne poveznice ispod.
-2. **Analiza:** četiri glavna broja i tri kartice: *Matrice*, *Artikli* i *Cash-flow*. Rjeđe opcije (ABC po marži ili količini,
+2. **Analiza:** četiri glavna broja i četiri kartice: *Matrice*, *Artikli*, *Cash-flow* i *Raspodjela*. Rjeđe opcije (ABC po marži ili količini,
    dobavljač) su u "Više opcija". Klik na polje matrice otvara popis tih artikala.
+   *Raspodjela* je dijagnostika, a ne dio izračuna narudžbe (`raspodjela.py`): pokazuje je li potražnja skupno normalna, koji artikli
+   su glatki, nepravilni, isprekidani ili grudasti (Syntetos–Boylan–Croston) i koliko se normalna sigurnosna zaliha razlikuje od
+   empirijske (percentilne). Koristi samo prodaju zadnjih 12 mjeseci i XYZ granice iz postavki.
 3. **Narudžba:** količine po dobavljaču i CSV za ERP.
 
 **Postavke** su zaseban ekran (gumb gore desno): trošak narudžbe i držanja, razine usluge, ABC/XYZ granice i cash-flow postoci.

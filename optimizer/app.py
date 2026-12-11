@@ -9,9 +9,11 @@ import pandas as pd
 from flask import Flask, jsonify, request, send_file, send_from_directory
 
 import engine
+import raspodjela
 from engine import GreskaUnosa, Parametri
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 app.config["MAX_CONTENT_LENGTH"] = 15 * 1024 * 1024
 
 POLJA = {
@@ -140,6 +142,37 @@ def izvoz_excel():
                      mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
 
+def raspodjela_iz(file_storage, form):
+    """Dijagnostika raspodjele: isti ulaz kao analiza; koristi samo prodaju i granice XYZ iz postavki."""
+    if form.get("demo") == "1" and not (file_storage and file_storage.filename):
+        df = engine.demo_podaci()
+    elif not file_storage or not file_storage.filename:
+        raise GreskaUnosa("Odaberite datoteku s izvozom ili isprobajte primjer.")
+    else:
+        df = engine.ucitaj(file_storage.read(), file_storage.filename)
+    d, _ = engine.priprema(df)
+    p = parametri_iz(form)
+    try:
+        razina = float(str(form.get("razina_raspodjele") or 95).replace(",", "."))
+        return raspodjela.analiziraj(d, razina, p.xyz_x, p.xyz_y)
+    except ValueError as e:
+        raise GreskaUnosa(str(e)) from e
+
+
+@app.route("/api/raspodjela", methods=["POST"])
+def raspodjela_api():
+    return jsonify(j(raspodjela_iz(request.files.get("datoteka"), request.form)))
+
+
+@app.route("/api/raspodjela.xlsx", methods=["POST"])
+def raspodjela_excel():
+    podaci = raspodjela_iz(request.files.get("datoteka"), request.form)
+    buf = io.BytesIO()
+    raspodjela.izvezi_excel(podaci, buf)
+    buf.seek(0)
+    return send_file(buf, as_attachment=True, download_name="raspodjela-potraznje.xlsx", mimetype=XLSX)
+
+
 @app.route("/api/narudzba.csv", methods=["POST"])
 def izvoz_csv():
     rez, _ = pokreni(request.files.get("datoteka"), request.form)
@@ -148,8 +181,6 @@ def izvoz_csv():
     return send_file(io.BytesIO(("\ufeff" + buf.getvalue()).encode("utf-8")), as_attachment=True,
                      download_name="narudzba.csv", mimetype="text/csv")
 
-
-XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 @app.route("/api/stupci")

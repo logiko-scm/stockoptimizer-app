@@ -153,6 +153,29 @@ footer{color:#6c6c75;font-size:.78rem;margin-top:40px}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.74);display:grid;place-items:center;padding:16px;z-index:60;overflow:auto}
 .ovbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:980px;width:100%;max-height:92vh;overflow:auto}
 .akcije{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:8px}
+
+/* ---- kartica Raspodjela ---- */
+#tabRaspodjela svg{width:100%;height:auto;display:block;overflow:visible}
+#tabRaspodjela svg text{fill:#c9c9d0;font:400 11px Poppins,system-ui,sans-serif}
+#tabRaspodjela svg .t2{fill:#8f8f98}
+#tabRaspodjela select{width:auto;max-width:100%;margin-top:0}
+#tabRaspodjela td{white-space:normal}
+#tabRaspodjela th{position:static;white-space:normal}
+#tabRaspodjela .rs-kartice{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 18px}
+#tabRaspodjela .rs-kartice .k{background:var(--panel2);border-radius:12px;padding:14px 16px}
+#tabRaspodjela .rs-kartice b{display:block;font-size:1.5rem;color:var(--accent);line-height:1.15}
+#tabRaspodjela .rs-kartice span{color:var(--muted);font-size:.82rem}
+#tabRaspodjela .verdikt{border-left:4px solid var(--accent);background:var(--panel2);border-radius:0 12px 12px 0;padding:14px 18px;margin:12px 0}
+#tabRaspodjela .verdikt.ok{border-color:var(--ok)}#tabRaspodjela .verdikt.pazi{border-color:var(--warn)}#tabRaspodjela .verdikt.ne{border-color:var(--bad)}
+#tabRaspodjela .verdikt b{display:block;margin-bottom:4px}
+#tabRaspodjela .leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem;color:var(--muted);margin:6px 0 0}
+#tabRaspodjela .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+#tabRaspodjela .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+#tabRaspodjela .facts div{background:var(--panel2);border-radius:10px;padding:8px 12px;font-size:.82rem;color:var(--muted)}
+#tabRaspodjela .facts b{display:block;color:var(--text);font-size:1rem}
+#tabRaspodjela .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tabRaspodjela .rs-lead{color:var(--muted);font-size:.88rem;max-width:760px;margin:0 0 10px}
+#tabRaspodjela .tbl{overflow-x:auto}
 </style>
 </head>
 <body>
@@ -196,6 +219,7 @@ footer{color:#6c6c75;font-size:.78rem;margin-top:40px}
       <button type="button" class="tabbtn" role="tab" data-t="matrice" aria-selected="true">Matrice</button>
       <button type="button" class="tabbtn" role="tab" data-t="artikli" aria-selected="false">Artikli</button>
       <button type="button" class="tabbtn" role="tab" data-t="cf" aria-selected="false">Cash-flow</button>
+      <button type="button" class="tabbtn" role="tab" data-t="raspodjela" aria-selected="false">Raspodjela</button>
     </div>
 
     <section id="tabMatrice">
@@ -245,6 +269,57 @@ footer{color:#6c6c75;font-size:.78rem;margin-top:40px}
     </section>
 
     <section id="tabCf" class="hidden"><div class="card" id="cfCard"></div></section>
+
+    <section id="tabRaspodjela" class="hidden">
+      <div class="card">
+        <h2 style="margin-bottom:6px">Je li potražnja normalna i vrijedi li formula za sigurnosnu zalihu?</h2>
+        <p class="rs-lead">Dijagnostika, a ne dio izračuna narudžbe. Pokazuje za koje artikle normalna formula (z × σ) vrijedi, a za koje treba drukčiji pristup. Koristi samo prodaju zadnjih 12 mjeseci.</p>
+        <div class="row" style="gap:12px;flex-wrap:wrap;align-items:center">
+          <label class="note" style="display:flex;gap:8px;align-items:center">Ciljana razina usluge
+            <select id="rs_razina" aria-label="Ciljana razina usluge"><option value="90">90 %</option><option value="95" selected>95 %</option><option value="98">98 %</option></select></label>
+          <button type="button" class="ghost btn small" id="rs_xls">Preuzmi Excel</button>
+          <span id="rs_podnaslov" class="note"></span>
+        </div>
+        <div id="rs_status" class="note hidden" style="margin-top:12px"></div>
+        <div id="rs_greska" class="err hidden" role="alert" style="margin-top:12px"></div>
+      </div>
+      <div id="rs_sadrzaj" class="hidden">
+        <div class="rs-kartice" id="rs_kartice"></div>
+        <div class="card">
+          <h2>1. Profil artikla</h2>
+          <p class="rs-lead">Mjesečna potražnja jednog artikla uz zone stabilnosti. Zelena zona je razred X, žuta razred Y, a sve izvan nje je razred Z. Stupci su obojeni prema zoni u kojoj padaju.</p>
+          <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:8px">
+            <select id="rs_fVrsta" aria-label="Vrsta potražnje"></select>
+            <select id="rs_odabir" aria-label="Artikl" style="flex:1;min-width:240px"></select>
+            <button type="button" class="ghost btn small" id="rs_preth" aria-label="Prethodni artikl">‹</button><button type="button" class="ghost btn small" id="rs_sljed" aria-label="Sljedeći artikl">›</button>
+          </div>
+          <div id="rs_profil"></div>
+          <div class="facts" id="rs_cinjenice"></div>
+        </div>
+        <div class="card">
+          <h2>2. Kako su artikli raspoređeni po stabilnosti</h2>
+          <p class="rs-lead">Koliko artikala ima koji koeficijent varijacije (standardna devijacija / prosjek). Što je stup lijevije, to je potražnja stabilnija.</p>
+          <div id="rs_cvhist"></div><div class="leg" id="rs_cvleg"></div>
+        </div>
+        <div class="card">
+          <h2>3. Je li potražnja normalna?</h2>
+          <p class="rs-lead">Svaka mjesečna vrijednost svakog artikla preračunata je u „koliko je standardnih devijacija iznad ili ispod vlastitog prosjeka“ i sve su skupljene u jedan histogram. Ako je potražnja normalna, stupci prate Gaussovu krivulju.</p>
+          <div id="rs_zhist"></div>
+          <div class="leg"><span><span class="dot" style="background:#4c8dff"></span>stvarni podaci</span><span><span class="dot" style="background:#ff8a3d"></span>Gaussova krivulja</span><span><span class="dot" style="background:#e9e9ee"></span>što bi dala prava normalna razdioba s 12 točaka</span></div>
+          <div class="verdikt" id="rs_verdikt"></div>
+          <div class="tbl"><table id="rs_tabNorm"></table></div>
+          <p class="note" style="margin-top:8px">Kod samo 12 točaka po artiklu standardizirane vrijednosti ne mogu prijeći 3,18, pa i prava normalna razdioba daje nešto uže repove od teorijske krivulje. Zato se uz Gaussovu krivulju prikazuje i simulirana referenca.</p>
+        </div>
+        <div class="card">
+          <h2>4. Vrste potražnje</h2>
+          <p class="rs-lead">Koliko često ima potražnje (vodoravno, prosječni razmak u mjesecima) i koliko variraju veličine kad je ima (okomito). Tako se razlikuje glatka, nepravilna, isprekidana i grudasta potražnja, a svaka traži drukčiji način računanja zalihe.</p>
+          <div id="rs_raspr"></div><div class="leg" id="rs_rasprLeg"></div>
+          <div class="tbl" style="margin-top:14px"><table id="rs_tabVrste"></table></div>
+          <p class="note" style="margin-top:8px">„Probija normalnu zalihu“ je udio mjeseci u kojima je potražnja veća od prosjeka + z × σ. Pri ciljanoj razini usluge trebalo bi biti oko <span id="rs_nomin"></span>. „Empirijska / normalna“ pokazuje koliko je puta zaliha izračunana iz stvarnog percentila veća od normalne (medijan po artiklima; vrijednost veća od 1 znači da normalna formula podcjenjuje). Računa se za horizont od jednog mjeseca.</p>
+        </div>
+        <p class="note">Sve se računa iz samo 12 mjesečnih vrijednosti po artiklu, pa su pojedinačni rezultati okvirni. Razlika između isprekidane i grudaste potražnje je „meka“, a empirijski percentil iz 12 točaka je gruba procjena. Ovo je dijagnostika, a ne zamjena za prognozu ni za dogovor o razini usluge.</p>
+      </div>
+    </section>
 
     <div class="akcije"><button type="button" id="naNarudzbu">Dalje: količine za narudžbu →</button></div>
   </main>
@@ -325,11 +400,11 @@ async function pokreni(demo) {
 $("#gumb").addEventListener("click", () => pokreni(false));
 $("#gumbDemo").addEventListener("click", () => pokreni(true));
 
-async function preuzmi(url, ime) {
+async function preuzmi(url, ime, fd) {
   poruka("Pripremam datoteku…");
   const spor = setTimeout(() => poruka("Poslužitelj se budi nakon stanke, to traje do minutu…"), 4000);
   let r;
-  try { r = await fetch(url, {method: "POST", body: podaci()}); } finally { clearTimeout(spor); poruka(""); }
+  try { r = await fetch(url, {method: "POST", body: fd || podaci()}); } finally { clearTimeout(spor); poruka(""); }
   if (!r.ok) { pokaziGresku((await r.json()).greska || "Preuzimanje nije uspjelo."); return; }
   skini(await r.blob(), ime);
 }
@@ -351,8 +426,9 @@ function ekran(n) {
 }
 function tab(t) {
   S.tab = t;
-  [["matrice", "#tabMatrice"], ["artikli", "#tabArtikli"], ["cf", "#tabCf"]].forEach(([k, sel]) => $(sel).classList.toggle("hidden", k !== t));
+  [["matrice", "#tabMatrice"], ["artikli", "#tabArtikli"], ["cf", "#tabCf"], ["raspodjela", "#tabRaspodjela"]].forEach(([k, sel]) => $(sel).classList.toggle("hidden", k !== t));
   document.querySelectorAll(".tabbtn").forEach((b) => b.setAttribute("aria-selected", b.dataset.t === t));
+  if (t === "raspodjela") rsUcitaj();
 }
 $("#st1").onclick = () => ekran("start"); $("#st2").onclick = () => ekran("analiza"); $("#st3").onclick = () => ekran("narudzba");
 $("#natrag").onclick = () => ekran("analiza");
@@ -362,7 +438,7 @@ $("#btnPostavke").onclick = () => ekran("postavke");
 $("#postNatrag").onclick = () => ekran(S.prije || "start");
 
 function start(d) {
-  S.d = d; S.abc = S.xyz = null; S.dob = ""; S.q = ""; S.page = 0; S.osnova = "promet";
+  S.d = d; S.rs = null; $("#rs_sadrzaj").classList.add("hidden"); S.abc = S.xyz = null; S.dob = ""; S.q = ""; S.page = 0; S.osnova = "promet";
   const s = d.sazetak;
   S.mjera = s.ima_cijene ? "vrijednost" : "kolicina";
   $("#fQ").value = "";
@@ -500,6 +576,181 @@ $("#dlPrikaz").onclick = () => {
   skini(new Blob(["﻿" + csv], {type: "text/csv"}), "artikli.csv");
 };
 $("#dlXls").onclick = () => preuzmi("/api/izvoz.xlsx", "stockoptimizer-rezultat.xlsx");
+
+/* ---------- raspodjela potražnje (kartica u analizi) ---------- */
+function rsCrtaj(D) {
+  const NS = "http://www.w3.org/2000/svg";
+  const hrf = (v, d = 1) => v == null || isNaN(v) ? "–" : Number(v).toLocaleString("hr-HR", {minimumFractionDigits: d, maximumFractionDigits: d});
+  const pct = (v, d = 1) => v == null ? "–" : hrf(v * 100, d) + " %";
+  
+  function svg(w, h) { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", `0 0 ${w} ${h}`); return s; }
+  function el(parent, tag, attrs = {}, text) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    parent.appendChild(e); return e;
+  }
+  const lin = (d0, d1, r0, r1) => (v) => r0 + (v - d0) / (d1 - d0 || 1) * (r1 - r0);
+  function ticks(max, n = 5) {
+    const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = raw / p;
+    const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p, out = [];
+    for (let v = 0; v <= max + step * .5; v += step) out.push(v);
+    return out;
+  }
+  function osi(g, m, w, h, xmax, ymax, yfmt = (v) => hrf(v, 0)) {
+    const y = lin(0, ymax, h - m.b, m.t);
+    ticks(ymax).forEach((t) => { if (t > ymax * 1.001) return; el(g, "line", {x1: m.l, x2: w - m.r, y1: y(t), y2: y(t), stroke: "#2b2b31"}); el(g, "text", {x: m.l - 8, y: y(t) + 4, "text-anchor": "end", class: "t2"}, yfmt(t)); });
+    return y;
+  }
+  
+  /* ---------- zaglavlje i kartice ---------- */
+  $("#rs_podnaslov").textContent = `${D.n} artikala · 12 mjeseci prodaje · ciljana razina usluge ${hrf(D.razina, 0)} % (z = ${hrf(D.zr, 3)})`;
+  $("#rs_nomin").textContent = pct(1 - D.razina / 100, 0);
+  const sz = Object.fromEntries(D.sazetak.map((r) => [r.vrsta, r]));
+  const udioGlatkih = sz["Glatka"].udio;
+  $("#rs_kartice").innerHTML = [
+    [hrf(D.n, 0), "artikala u analizi"],
+    [pct(udioGlatkih, 0), "artikala ima glatku potražnju (normalna formula opravdana)"],
+    [`${D.xyz.X} / ${D.xyz.Y} / ${D.xyz.Z}`, "artikala u razredu X / Y / Z"],
+    [pct(1 - udioGlatkih, 0), "artikala traži drukčiji pristup od normalne formule"],
+  ].map(([b, t]) => `<div class="card"><b>${b}</b><span>${t}</span></div>`).join("");
+  
+  /* ---------- 1. profil artikla ---------- */
+  const bojaZone = (v, mean) => { const r = Math.abs(v - mean) / (mean || 1); return r <= D.pragovi.x ? "#4c8dff" : r <= D.pragovi.y ? "#f5c542" : "#ff5d5d"; };
+  function crtajProfil(a) {
+    const W = 940, H = 320, m = {l: 56, r: 120, t: 14, b: 34};
+    const s = svg(W, H), mean = a.mean, mx = Math.max(...a.m);
+    if (mean <= 0) { el(s, "text", {x: W / 2, y: H / 2, "text-anchor": "middle"}, "Artikl nema potražnje u ovih 12 mjeseci."); $("#rs_profil").replaceChildren(s); return; }
+    const ymax = Math.max(mx * 1.08, mean * (1 + D.pragovi.y) * 1.05);
+    const y = osi(s, m, W, H, 12, ymax);
+    const x0 = m.l, bw = (W - m.l - m.r) / 12;
+    const zona = (lo, hi, boja, op) => { const a0 = y(Math.min(ymax, hi)), a1 = y(Math.max(0, lo)); el(s, "rect", {x: x0, y: a0, width: bw * 12, height: a1 - a0, fill: boja, opacity: op}); };
+    zona(0, mean * (1 + D.pragovi.y), "#f5c542", .13);
+    zona(mean * (1 - D.pragovi.x), mean * (1 + D.pragovi.x), "#3ecf8e", .2);
+    a.m.forEach((v, i) => {
+      el(s, "rect", {x: x0 + i * bw + bw * .14, y: y(v), width: bw * .72, height: Math.max(1, y(0) - y(v)), fill: bojaZone(v, mean), rx: 2});
+      el(s, "text", {x: x0 + i * bw + bw / 2, y: H - m.b + 16, "text-anchor": "middle", class: "t2"}, String(i + 1));
+    });
+    el(s, "text", {x: x0 + bw * 6, y: H - 4, "text-anchor": "middle", class: "t2"}, "mjesec");
+    const lin_ = (v, boja, dash, tekst) => { el(s, "line", {x1: x0, x2: x0 + bw * 12, y1: y(v), y2: y(v), stroke: boja, "stroke-width": 1.6, "stroke-dasharray": dash}); if (tekst) el(s, "text", {x: x0 + bw * 12 + 8, y: y(v) + 4}, tekst); };
+    lin_(mean, "#ffffff", "", `prosjek ${hrf(mean, 1)}`);
+    if (mean + a.sd < ymax) lin_(mean + a.sd, "#ffffff", "5 4", `+1σ (${hrf(a.sd, 1)})`);
+    if (mean - a.sd > 0) lin_(mean - a.sd, "#ffffff", "5 4", "−1σ");
+    el(s, "text", {x: x0 + bw * 12 + 8, y: y(mean * (1 + D.pragovi.x)) - 4, fill: "#3ecf8e"}, "granica X");
+    $("#rs_profil").replaceChildren(s);
+  }
+  function prikaziArtikl(i) {
+    const a = D.artikli[i];
+    crtajProfil(a);
+    const f = (t, v) => `<div>${t}<b>${v}</b></div>`;
+    $("#rs_cinjenice").innerHTML = f("Artikl", esc(a.naziv)) + f("Prosjek / σ", `${hrf(a.mean, 1)} / ${hrf(a.sd, 1)}`) + f("Koeficijent varijacije", a.cv == null ? "–" : pct(a.cv, 0) + ` (razred ${a.xyz})`) +
+      f("Vrsta potražnje", `<span class="dot" style="background:${D.boje[D.vrste.indexOf(a.vrsta)]}"></span>${a.vrsta}`) + f("Mjeseci s potražnjom", `${a.nz} od 12`) +
+      f("Sigurnosna zaliha (1 mj.)", `normalna ${hrf(a.ssn, 0)} · empirijska ${hrf(a.sse, 0)}`);
+  }
+  let prikazani = [];
+  function osvjeziPopis() {
+    const v = $("#rs_fVrsta").value;
+    prikazani = D.artikli.map((a, i) => [a, i]).filter(([a]) => !v || a.vrsta === v);
+    $("#rs_odabir").innerHTML = prikazani.map(([a, i]) => `<option value="${i}">${esc(a.sifra)} · ${esc(a.naziv)} (${a.vrsta}, CV ${a.cv == null ? "–" : hrf(a.cv * 100, 0) + " %"})</option>`).join("") || "<option>nema artikala</option>";
+    if (prikazani.length) prikaziArtikl(+$("#rs_odabir").value);
+  }
+  $("#rs_fVrsta").innerHTML = `<option value="">Sve vrste potražnje</option>` + D.vrste.map((v) => `<option value="${v}">${v}</option>`).join("");
+  $("#rs_fVrsta").onchange = osvjeziPopis;
+  $("#rs_odabir").onchange = () => prikaziArtikl(+$("#rs_odabir").value);
+  const korak = (d) => { const o = $("#rs_odabir"); o.selectedIndex = Math.max(0, Math.min(o.options.length - 1, o.selectedIndex + d)); o.onchange(); };
+  $("#rs_preth").onclick = () => korak(-1); $("#rs_sljed").onclick = () => korak(1);
+  osvjeziPopis();
+  
+  /* ---------- 2. histogram CV ---------- */
+  (function () {
+    const W = 940, H = 280, m = {l: 50, r: 14, t: 16, b: 40}, h = D.cv_hist;
+    const s = svg(W, H), br = h.bridovi, vrijednosti = h.broj.concat([h.preko]);
+    const ymax = Math.max(...vrijednosti) * 1.12 || 1, y = osi(s, m, W, H, 0, ymax);
+    const n = vrijednosti.length, bw = (W - m.l - m.r) / n;
+    vrijednosti.forEach((c, i) => {
+      const lo = i < h.broj.length ? br[i] : 2.5;
+      const boja = lo < D.pragovi.x - 1e-9 ? "#3ecf8e" : lo < D.pragovi.y - 1e-9 ? "#f5c542" : "#ff5d5d";
+      el(s, "rect", {x: m.l + i * bw + 2, y: y(c), width: bw - 4, height: Math.max(0, y(0) - y(c)), fill: boja, opacity: .85, rx: 2});
+      if (c > 0) el(s, "text", {x: m.l + i * bw + bw / 2, y: y(c) - 4, "text-anchor": "middle"}, c);
+      if (i % 2 === 0 || i === n - 1) el(s, "text", {x: m.l + i * bw, y: H - m.b + 16, "text-anchor": "middle", class: "t2"}, i === n - 1 ? "≥2,5" : hrf(lo, 1));
+    });
+    [D.pragovi.x, D.pragovi.y].forEach((p, k) => { const xx = m.l + p / 0.1 * bw; el(s, "line", {x1: xx, x2: xx, y1: m.t, y2: H - m.b, stroke: "#fff", "stroke-dasharray": "5 4", opacity: .7}); el(s, "text", {x: xx + 4, y: m.t + 10}, k ? "Y ≤ 1,0" : "X ≤ 0,5"); });
+    el(s, "text", {x: m.l + (W - m.l - m.r) / 2, y: H - 4, "text-anchor": "middle", class: "t2"}, "koeficijent varijacije (σ / prosjek)");
+    $("#rs_cvhist").replaceChildren(s);
+    $("#rs_cvleg").innerHTML = `<span><span class="dot" style="background:#3ecf8e"></span>X (stabilna): ${D.xyz.X}</span><span><span class="dot" style="background:#f5c542"></span>Y (promjenjiva): ${D.xyz.Y}</span><span><span class="dot" style="background:#ff5d5d"></span>Z (nepravilna): ${D.xyz.Z}</span>` + (h.bez_potraznje ? `<span>od toga bez ikakve potražnje: ${h.bez_potraznje}</span>` : "");
+  })();
+  
+  /* ---------- 3. skupna normalnost ---------- */
+  (function () {
+    const N = D.normalnost, W = 940, H = 300, m = {l: 54, r: 14, t: 16, b: 40};
+    const s = svg(W, H), br = N.bridovi, bw = (W - m.l - m.r) / (br.length - 1);
+    const pdf = (z) => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
+    const ymax = Math.max(...N.gust, ...N.gust_ref, .42) * 1.1, y = osi(s, m, W, H, 0, ymax, (v) => hrf(v, 2));
+    const xs = lin(br[0], br[br.length - 1], m.l, W - m.r);
+    N.gust.forEach((g, i) => el(s, "rect", {x: xs(br[i]) + 2, y: y(g), width: bw - 4, height: Math.max(0, y(0) - y(g)), fill: "#4c8dff", opacity: .85, rx: 2}));
+    let d = ""; for (let z = br[0]; z <= br[br.length - 1] + 1e-9; z += .05) d += (d ? "L" : "M") + xs(z).toFixed(1) + "," + y(pdf(z)).toFixed(1);
+    el(s, "path", {d, fill: "none", stroke: "#ff8a3d", "stroke-width": 2.4});
+    let r = ""; N.gust_ref.forEach((g, i) => { const c = (br[i] + br[i + 1]) / 2; r += (r ? "L" : "M") + xs(c).toFixed(1) + "," + y(g).toFixed(1); });
+    el(s, "path", {d: r, fill: "none", stroke: "#e9e9ee", "stroke-width": 1.8, "stroke-dasharray": "5 4"});
+    for (let z = -3; z <= 3; z++) el(s, "text", {x: xs(z), y: H - m.b + 16, "text-anchor": "middle", class: "t2"}, z === 0 ? "prosjek" : (z > 0 ? "+" : "−") + Math.abs(z) + "σ");
+    el(s, "text", {x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle", class: "t2"}, "mjesečna potražnja izražena u standardnim devijacijama od prosjeka artikla");
+    $("#rs_zhist").replaceChildren(s);
+    const pr = D.presuda;
+    $("#rs_verdikt").className = "verdikt " + pr.razred;
+    $("#rs_verdikt").innerHTML = `<b>${esc(pr.zakljucak)}</b>${esc(pr.tekst)}`;
+    const st = N.stat, rf = N.ref, red = (t, a, b) => `<tr><td>${t}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`;
+    $("#rs_tabNorm").innerHTML = `<tr><th>Pokazatelj</th><th class="n">Vaši podaci</th><th class="n">Prava normalna razdioba</th></tr>` +
+      red("Asimetrija (0 = simetrično)", hrf(st.skew, 2), hrf(rf.skew, 2)) + red("Višak spljoštenosti (0 = kao normalna)", hrf(st.kurt, 2), hrf(rf.kurt, 2)) +
+      red("Udio vrijednosti iznad +2σ", pct(st.gt2, 2), pct(rf.gt2, 2)) + red("Udio vrijednosti ispod −2σ", pct(st.lt_2, 2), pct(rf.lt_2, 2)) +
+      red("Udio vrijednosti iznad +1,645σ", pct(st.gt1645, 2), pct(rf.gt1645, 2)) + red("Udio mjeseci bez potražnje", pct(N.nula, 1), "0,0 %");
+  })();
+  
+  /* ---------- 4. vrste potražnje ---------- */
+  (function () {
+    const W = 940, H = 360, m = {l: 58, r: 14, t: 16, b: 44}, s = svg(W, H);
+    const xs = lin(0, Math.log(12), m.l, W - m.r), YMAX = 3, y = lin(0, YMAX, H - m.b, m.t);
+    const ax = xs(Math.log(D.pragovi.adi)), ay = y(D.pragovi.cv2);
+    const kv = (x, yy, w, h, t) => { el(s, "rect", {x, y: yy, width: w, height: h, fill: "#202024", opacity: .55}); el(s, "text", {x: x + 10, y: yy + 16, class: "t2"}, t); };
+    kv(m.l, ay, ax - m.l, H - m.b - ay, "glatka"); kv(m.l, m.t, ax - m.l, ay - m.t, "nepravilna");
+    kv(ax, ay, W - m.r - ax, H - m.b - ay, "isprekidana"); kv(ax, m.t, W - m.r - ax, ay - m.t, "grudasta");
+    [0, .49, 1, 2, 3].forEach((t) => { el(s, "line", {x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: "#2b2b31", opacity: .6}); el(s, "text", {x: m.l - 8, y: y(t) + 4, "text-anchor": "end", class: "t2"}, hrf(t, t === .49 ? 2 : 0)); });
+    [1, 1.32, 2, 3, 4, 6, 12].forEach((t) => el(s, "text", {x: xs(Math.log(t)), y: H - m.b + 16, "text-anchor": "middle", class: "t2"}, hrf(t, t === 1.32 ? 2 : 0)));
+    el(s, "text", {x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle", class: "t2"}, "prosječan razmak između mjeseci s potražnjom (1 = potražnja svaki mjesec, 12 = jednom godišnje)");
+    el(s, "text", {x: 14, y: H / 2, transform: `rotate(-90 14 ${H / 2})`, "text-anchor": "middle", class: "t2"}, "varijabilnost veličina (CV²)");
+    D.artikli.forEach((a, i) => {
+      if (a.nz < 1 || a.adi == null) return;
+      const jit = ((i * 2654435761) % 1000) / 1000 - .5, cx = Math.max(m.l + 5, xs(Math.log(a.adi)) + jit * 18), cy = y(Math.min(YMAX, a.cv2)) + (((i * 40503) % 1000) / 1000 - .5) * 5;
+      const c = el(s, "circle", {cx, cy, r: 3.4, fill: D.boje[D.vrste.indexOf(a.vrsta)], opacity: .55});
+      el(c, "title", {}, `${a.sifra} ${a.naziv}: ${a.vrsta}, ${a.nz} mjeseci s potražnjom, CV² ${hrf(a.cv2, 2)}`);
+    });
+    $("#rs_raspr").replaceChildren(s);
+    $("#rs_rasprLeg").innerHTML = D.vrste.map((v, i) => `<span><span class="dot" style="background:${D.boje[i]}"></span>${v}: ${sz[v].artikala}</span>`).join("");
+    $("#rs_tabVrste").innerHTML = `<tr><th>Vrsta</th><th class="n">Artikala</th><th class="n">Udio vrijednosti</th><th class="n">Probija normalnu zalihu</th><th class="n">Empirijska / normalna</th><th>Kako s njom</th></tr>` +
+      D.sazetak.filter((r) => r.artikala > 0).map((r) => `<tr><td><span class="dot" style="background:${D.boje[D.vrste.indexOf(r.vrsta)]}"></span><b>${r.vrsta}</b><br><span class="note">${esc(r.opis)}</span></td>
+        <td class="n">${r.artikala} (${pct(r.udio, 0)})</td><td class="n">${pct(r.udio_vrijednosti, 0)}</td><td class="n">${r.probija == null ? "–" : pct(r.probija, 1)}</td>
+        <td class="n">${r.omjer == null ? "–" : hrf(r.omjer, 2) + "×"}</td><td>${esc(r.preporuka)}</td></tr>`).join("");
+  })();
+}
+async function rsUcitaj() {
+  if (!S.d) return;
+  const razina = $("#rs_razina").value;
+  if (S.rs && S.rs.razina === razina) return;
+  $("#rs_greska").classList.add("hidden");
+  $("#rs_sadrzaj").classList.add("hidden");
+  $("#rs_status").textContent = "Računam…"; $("#rs_status").classList.remove("hidden");
+  try {
+    const fd = podaci(); fd.set("razina_raspodjele", razina);
+    const r = await fetch("/api/raspodjela", {method: "POST", body: fd});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.greska || "Došlo je do pogreške.");
+    S.rs = {razina, d};
+    rsCrtaj(d);
+    $("#rs_sadrzaj").classList.remove("hidden");
+  } catch (err) { $("#rs_greska").textContent = err.message; $("#rs_greska").classList.remove("hidden"); }
+  finally { $("#rs_status").classList.add("hidden"); }
+}
+$("#rs_razina").onchange = rsUcitaj;
+$("#rs_xls").onclick = () => { const fd = podaci(); fd.set("razina_raspodjele", $("#rs_razina").value); preuzmi("/api/raspodjela.xlsx", "raspodjela-potraznje.xlsx", fd); };
 
 /* ---------- narudžba ---------- */
 function narudzbaView(d) {
